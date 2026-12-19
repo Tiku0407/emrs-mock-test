@@ -105,7 +105,20 @@ const ANA=[
  ['चिड़िया|Bird','उड़ना|Fly','मछली|Fish','तैरना|Swim','चलना|Walk','कूदना|Jump','रेंगना|Crawl'],
  ['सोना|Gold','गहना|Ornament','मिट्टी|Clay','बर्तन|Pot','खेत|Field','फसल|Crop','पेड़|Tree'],
  ['कैंची|Scissors','काटना|Cut','सुई|Needle','सिलना|Stitch','खोदना|Dig','धोना|Wash','तोलना|Weigh'],
- ['माली|Gardener','बाग़|Garden','किसान|Farmer','खेत|Field','रसोई|Kitchen','सड़क|Road','नदी|River']
+ ['माली|Gardener','बाग़|Garden','किसान|Farmer','खेत|Field','रसोई|Kitchen','सड़क|Road','नदी|River'], ['पक्षी|Bird','घोंसला|Nest','मधुमक्खी|Bee','छत्ता|Hive','सड़क|Road','किताब|Book','कुर्सी|Chair'],
+ ['घड़ी|Clock','समय|Time','थर्मामीटर|Thermometer','तापमान|Temperature','कुर्सी|Chair','पानी|Water','जूता|Shoe'],
+ ['दर्जी|Tailor','कपड़ा|Cloth','बढ़ई|Carpenter','लकड़ी|Wood','दूध|Milk','पत्थर|Stone','कपास|Cotton'],
+ ['साबुन|Soap','सफ़ाई|Cleaning','कलम|Pen','लिखना|Writing','खाना|Eating','सोना|Sleeping','दौड़ना|Running'],
+ ['दिन|Day','सूरज|Sun','रात|Night','चाँद|Moon','बादल|Cloud','पहाड़|Mountain','नदी|River'],
+ ['पहिया|Wheel','साइकिल|Bicycle','पंख|Wing','हवाई जहाज़|Aeroplane','नाव|Boat','बस|Bus','ट्रेन|Train'],
+ ['आम|Mango','फल|Fruit','गुलाब|Rose','फूल|Flower','सब्ज़ी|Vegetable','पत्ता|Leaf','जड़|Root'],
+ ['ऊँट|Camel','रेगिस्तान|Desert','मछली|Fish','पानी|Water','रेत|Sand','जंगल|Forest','पहाड़|Mountain'],
+ ['आँख|Eye','पलक|Eyelid','मुँह|Mouth','होंठ|Lip','नाक|Nose','कान|Ear','हाथ|Hand'],
+ ['जनवरी|January','फ़रवरी|February','मार्च|March','अप्रैल|April','मई|May','दिसंबर|December','सोमवार|Monday'],
+ ['सर्दी|Winter','ठंडा|Cold','गर्मी|Summer','गरम|Hot','गीला|Wet','मीठा|Sweet','ऊँचा|High'],
+ ['घी|Ghee','दूध|Milk','तेल|Oil','सरसों|Mustard','पानी|Water','चीनी|Sugar','नमक|Salt'],
+ ['मोर|Peacock','राष्ट्रीय पक्षी|National bird','बाघ|Tiger','राष्ट्रीय पशु|National animal','राष्ट्रीय फूल|National flower','राष्ट्रीय फल|National fruit','राष्ट्रीय खेल|National game'],
+ ['पैर|Foot','जूता|Shoe','सिर|Head','टोपी|Cap','दस्ताना|Glove','कमीज़|Shirt','बेल्ट|Belt']
 ];
 function analogyWord(rng,d,usedIdx){
   const idx=rng.pick(ANA.map((_,i)=>i).filter(i=>!(usedIdx||[]).includes(i)));
@@ -140,7 +153,19 @@ const ODDW=[
  ['रायपुर|Raipur','बिहार|Bihar','केरल|Kerala','पंजाब|Punjab','रायपुर शहर है; बाकी राज्य हैं।'],
  ['गुलाब|Rose','आम|Mango','नीम|Neem','पीपल|Peepal','गुलाब छोटा फूलों वाला पौधा है; बाकी बड़े पेड़ हैं।'],
  ['मीठा|Sweet','दौड़ना|Run','कूदना|Jump','तैरना|Swim','मीठा विशेषण है; बाकी क्रियाएँ हैं।'],
- ['पर्वत|Mountain','नदी|River','तालाब|Pond','झील|Lake','पर्वत भूमि का रूप है; बाकी जल के स्रोत हैं।']
+ ['पर्वत|Mountain','नदी|River','तालाब|Pond','झील|Lake','पर्वत भूमि का रूप है; बाकी जल के स्रोत हैं।'],
+ ['सोमवार|Monday','लाल|Red','पीला|Yellow','हरा|Green','सोमवार दिन है; बाकी रंग हैं।'],
+ ['तबला|Tabla','आम|Mango','अमरूद|Guava','पपीता|Papaya','तबला वाद्य है; बाकी फल हैं।'],
+ ['तराजू|Balance','गिलास|Glass','कटोरी|Bowl','थाली|Plate','तराजू तोलने का साधन है; बाकी बर्तन हैं।'],
+ ['चाँद|Moon','गाय|Cow','बकरी|Goat','भैंस|Buffalo','चाँद आकाश में है; बाकी पालतू पशु हैं।'],
+ ['पेंसिल|Pencil','दिल्ली|Delhi','मुंबई|Mumbai','चेन्नई|Chennai','पेंसिल लिखने की वस्तु है; बाकी शहर हैं।'],
+ ['गिटार|Guitar','डॉक्टर|Doctor','इंजीनियर|Engineer','वकील|Lawyer','गिटार वाद्य है; बाकी पेशे हैं।'],
+ ['हवा|Air','सोना|Gold','चाँदी|Silver','लोहा|Iron','हवा गैस है; बाकी धातुएँ हैं।'],
+ ['घंटा|Hour','मीटर|Metre','किलोमीटर|Kilometre','सेंटीमीटर|Centimetre','घंटा समय की इकाई है; बाकी लंबाई की इकाइयाँ हैं।'],
+ ['तितली|Butterfly','सेब|Apple','संतरा|Orange','अंगूर|Grapes','तितली कीट है; बाकी फल हैं।'],
+ ['चम्मच|Spoon','मोर|Peacock','कोयल|Koel','मैना|Myna','चम्मच बर्तन है; बाकी पक्षी हैं।'],
+ ['दूध|Milk','स्कूटर|Scooter','साइकिल|Bicycle','मोटरसाइकिल|Motorcycle','दूध पेय है; बाकी दो पहिया वाहन हैं।'],
+ ['सितार|Sitar','गेहूँ|Wheat','चावल|Rice','मक्का|Maize','सितार वाद्य है; बाकी अनाज हैं।']
 ];
 function oddWord(rng,d,usedIdx){
   const idx=rng.pick(ODDW.map((_,i)=>i).filter(i=>!(usedIdx||[]).includes(i)));

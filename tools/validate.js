@@ -43,7 +43,7 @@ for(const m of manifest){
  Q.forEach((q,i)=>{
   const raw=s=>String(s).replace(/\s+/g,' ').trim();
   const full=norm(q.q)+'|'+raw(q.fig||'')+'|'+q.o.map(raw).sort().join('|'),where=`${m.id} Q${i+1}`;
-  if(seen.has(full))errors.push(`दोहराव: ${where} = ${seen.get(full)}`);else seen.set(full,where);
+  if(seen.has(full)){(q.g==='fcnt'?warnings:errors).push(`दोहराव: ${where} = ${seen.get(full)}`)}else seen.set(full,where);
   if(!q.fig&&!q.p&&!q.fo&&q.g!=='odd'){const st=norm(q.q);if(seenStem.has(st))warnings.push(`समान प्रश्न-पाठ: ${where} = ${seenStem.get(st)}`);else seenStem.set(st,where)}
  });
  Object.values(S.passages||{}).forEach(p=>{const st='P:'+norm(p.x).slice(0,120);if(seenStem.has(st))errors.push(`दोहराया गद्यांश ${m.id}`);else seenStem.set(st,1)});

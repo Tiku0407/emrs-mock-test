@@ -318,20 +318,23 @@ function hiddenQ(rng,d){
 function countQ(rng,d,kind){
   const qd=B('दी गई आकृति में कुल कितने त्रिभुज हैं?','How many triangles are there in the given figure?');
   if(kind==='tri'||kind==='tri2'){
-    const k=rng.int(2,7),parallel=kind==='tri2';
+    const parallel=kind==='tri2',h=parallel?rng.pick([1,1,2]):0,k=parallel?rng.int(2,8):rng.int(2,12);
     const xs=Array.from({length:k},(_,i)=>8+(84)*(i+1)/(k+1));
     let s=`<polygon points="50,8 8,92 92,92"/>`+xs.map(x=>`<line x1="50" y1="8" x2="${x}" y2="92"/>`).join('');
-    if(parallel){const y=52,xl=50-(42*(y-8)/84),xr=50+(42*(y-8)/84);s+=`<line x1="${xl}" y1="${y}" x2="${xr}" y2="${y}"/>`}
-    const c=parallel?(k+1)*(k+2):(k+1)*(k+2)/2;
-    const w=[c-1,c+1,parallel?(k+1)*(k+2)/2:k+1+k,c+2,c-2,k+1].filter(x=>x!==c&&x>0);
+    const ys=h===1?[52]:[38,66];
+    ys.forEach(y=>{const xl=50-(42*(y-8)/84),xr=50+(42*(y-8)/84);s+=`<line x1="${xl}" y1="${y}" x2="${xr}" y2="${y}"/>`});
+    const base=(k+2)*(k+1)/2,c=base*(h+1);
+    const w=[c-1,c+1,base,c+2,c-2,k+1,c+base].filter(x=>x!==c&&x>0);
     const ws=[...new Set(w)].slice(0,3);
-    return {g:'fcnt',t:'त्रिभुज गिनना',q:qd,fig:one(s),c:String(c),w:ws.map(String),e:parallel?`शीर्ष से ${k+2} रेखाएँ (किनारे सहित) हैं। हर दो रेखाओं और दोनों क्षैतिज आधारों से त्रिभुज बनता है: C(${k+2},2)×2 = ${c}.`:`शीर्ष से ${k+2} रेखाएँ (दो किनारे + ${k} अंदर की) हैं; आधार पर हर दो रेखाओं से 1 त्रिभुज: C(${k+2},2) = ${c}.`};
+    return {g:'fcnt',t:'त्रिभुज गिनना',q:qd,fig:one(s),c:String(c),w:ws.map(String),e:parallel?`शीर्ष से ${k+2} रेखाएँ (किनारे सहित) हैं और ${h} क्षैतिज रेखा${h>1?'एँ':''} (आधार सहित कुल ${h+1} आधार)। हर दो रेखाओं और हर आधार से एक त्रिभुज बनता है: C(${k+2},2)×${h+1} = ${c}.`:`शीर्ष से ${k+2} रेखाएँ (दो किनारे + ${k} अंदर की) हैं; आधार पर हर दो रेखाओं से 1 त्रिभुज: C(${k+2},2) = ${c}.`};
   }
-  const n=rng.int(2,6);
-  let s='';for(let i=0;i<=n;i++){const p=10+80*i/n;s+=`<line x1="10" y1="${p}" x2="90" y2="${p}"/><line x1="${p}" y1="10" x2="${p}" y2="90"/>`}
-  let c=0;for(let i=1;i<=n;i++)c+=i*i;
-  const w=[...new Set([n*n,c-1,c+1,n*n+n,c+3,c-2].filter(x=>x!==c&&x>0))].slice(0,3);
-  return {g:'fcnt',t:'वर्ग गिनना',q:B('दी गई आकृति में कुल कितने वर्ग हैं?','How many squares are there in the given figure?'),fig:one(s),c:String(c),w:w.map(String),e:`${n}×${n} जाली में वर्ग = 1²+2²+…+${n}² = ${c}. (छोटे, बड़े सभी वर्ग गिनें)`};
+  const cols=rng.int(2,6),rows=rng.int(2,Math.min(cols,5)),W=80/Math.max(cols,rows),ox=50-W*cols/2,oy=50-W*rows/2;
+  let s='';for(let i=0;i<=cols;i++){const x=ox+W*i;s+=`<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy+W*rows}"/>`}
+  for(let j=0;j<=rows;j++){const y=oy+W*j;s+=`<line x1="${ox}" y1="${y}" x2="${ox+W*cols}" y2="${y}"/>`}
+  let c=0;for(let k=1;k<=Math.min(cols,rows);k++)c+=(cols-k+1)*(rows-k+1);
+  const w=[...new Set([cols*rows,c-1,c+1,cols*rows+cols,c+3,c-2].filter(x=>x!==c&&x>0))].slice(0,3);
+  const terms=[];for(let k=1;k<=Math.min(cols,rows);k++)terms.push(`${cols-k+1}×${rows-k+1}`);
+  return {g:'fcnt',t:'वर्ग गिनना',q:B('दी गई आकृति में कुल कितने वर्ग हैं?','How many squares are there in the given figure?'),fig:one(s),c:String(c),w:w.map(String),e:`${cols}×${rows} जाली में वर्ग = ${terms.join(' + ')} = ${c}. (छोटे, बड़े सभी वर्ग गिनें)`};
 }
 
 /* ---------- आकृति सादृश्य ---------- */

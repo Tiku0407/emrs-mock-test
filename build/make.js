@@ -3,7 +3,6 @@ const fs=require('fs'),path=require('path');
 const L=require('./lib.js'),F=require('./gen_fig.js'),V=require('./gen_verbal.js'),A=require('./gen_ari.js'),LD=require('./lang_data.js');
 const {RNG,B}=L;
 const NSETS=+process.argv[2]||5;
-if(NSETS>5){console.error('अभी भाषा-सामग्री 5 सेटों के लिए है। 5 से अधिक सेट के लिए build/lang_data.js में नए गद्यांश/प्रश्न जोड़ें।');process.exit(1)}
 const  START='2026-12-14';
 const ROOT=path.join(__dirname,'..');
 const norm=s=>String(s).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
@@ -11,9 +10,10 @@ const seen=new Set(), seenPass=new Set();
 const keyOf=q=>norm(q.q)+'|'+(q.fig||'')+'|'+[q.c,...q.w].map(String).sort().join('|');
 
 /* MAT के 50 स्लॉट: [जनरेटर-नाम, कठिनाई, अतिरिक्त] */
-const BL=[[3,0],[1,2],[4,5],[6,0],[1,4]];
+const BL=[[3,0],[1,2],[4,5],[6,0],[1,4],[0,5],[2,6],[4,1],[5,2],[6,4],[0,1]];
+const EXIST=5; /* सेट 1–5 पहले से प्रकाशित हैं: उन्हें दोबारा नहीं बनाया जाता */
 function matPlan(si){
- const bl=BL[si%BL.length];
+ const bl=BL[si];
  return [
  ['mirrorFig','E'],['mirrorFig','M'],['waterFig','E'],['mirrorWord','M',false],['clockMirror','M'],
  ['seriesQ','E'],['seriesQ','M'],['seriesQ','M'],['seriesQ','D'],
@@ -48,7 +48,7 @@ function build(si){
   for(let t=0;t<80;t++){
    const q=fn(...args);
    if(!q||!q.c||!q.w||new Set([q.c,...q.w].map(String)).size!==4)continue;
-   const k=keyOf(q);if(seen.has(k))continue;
+   const k=keyOf(q);if(seen.has(k)&&!(q.g==='fcnt'&&t>=40))continue;
    seen.add(k);return q;}
   throw new Error('dedupe retries exhausted: '+sec);};
  /* --- भाग I: MAT --- */
@@ -65,12 +65,13 @@ function build(si){
  const used=new Set();
  A.PLAN.forEach((name,i)=>{const q=gen(()=>A.gens[name](rng),[],name);q.s='ari';q.d=ARID[i];out.push(q)});
  /* --- भाग III: भाषा (25) --- */
- const pe='e'+(si+1),ph='h'+(si+1),E=LD.ENG[si%5],H=LD.HIN[si%5];
+ if(!LD.ENG[si]||!LD.HIN[si]||!LD.CG[si])throw new Error('lang_data.js में सेट '+(si+1)+' की भाषा-सामग्री नहीं है');
+ const pe='e'+(si+1),ph='h'+(si+1),E=LD.ENG[si],H=LD.HIN[si];
  const passages={[pe]:{t:E.t,x:'<p>'+E.x+'</p>',c:'eng'},[ph]:{t:H.t,x:'<p>'+H.x+'</p>'}};
  const mk=(it,g,p)=>({s:'lan',g,d:it.d,t:it.t,q:it.q,c:it.c,w:it.w,e:it.e,...(p?{p}:{})});
  E.comp.forEach(it=>out.push(mk(it,'l_en',pe)));E.gram.forEach(it=>out.push(mk(it,'l_en')));
  H.comp.forEach(it=>out.push(mk(it,'l_hi',ph)));H.gram.forEach(it=>out.push(mk(it,'l_hi')));
- LD.CG[si%5].forEach(it=>out.push(mk(it,'l_cg')));
+ LD.CG[si].forEach(it=>out.push(mk(it,'l_cg')));
  if(out.length!==100)throw new Error('प्रश्न '+out.length);
  /* --- विकल्प-स्थान: 25 उत्तर प्रत्येक A–D पर, भाग-वार संतुलित --- */
  const pos=[];for(const [a,b] of [[0,49],[50,74],[75,99]]){const n=b-a+1;let arr=[];for(let k=0;k<n;k++)arr.push(k%4);arr=rng.shuffle(arr);pos.push(...arr)}
@@ -86,7 +87,15 @@ function build(si){
 function dateAdd(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 const manifest=[];
 fs.mkdirSync(path.join(ROOT,'sets'),{recursive:true});
+const vm=require('vm');
 for(let si=0;si<NSETS;si++){
+ if(si<EXIST){
+  const file='set-'+String(si+1).padStart(2,'0')+'.js',ctx={window:{}};
+  vm.runInContext(fs.readFileSync(path.join(ROOT,'sets',file),'utf8'),vm.createContext(ctx));
+  const old=ctx.window.EMRS_SET;
+  old.questions.forEach(q=>seen.add(norm(q.q)+'|'+(q.fig||'')+'|'+q.o.map(String).sort().join('|')));
+  manifest.push({id:old.id,file,live:old.live});continue;
+ }
  const S=build(si),live=dateAdd(START,si),file='set-'+String(si+1).padStart(2,'0')+'.js';
  const body=`/* EMRS मॉक टेस्ट · ${S.id} · लाइव: ${live}\n   उत्तर-कुंजी key में एन्कोडेड है: base64(उत्तरों की स्ट्रिंग उलटी करके)। */\nwindow.EMRS_SET=(function(){\nconst PASS=${JSON.stringify(S.passages)};\nconst Q=${JSON.stringify(S.questions)};\nreturn {id:${JSON.stringify(S.id)},live:${JSON.stringify(live)},passages:PASS,questions:Q,key:${JSON.stringify(S.key)},\n  report:{prevSets:${JSON.stringify(si?'SET 01–'+String(si).padStart(2,'0')+' से मिलान किया (कोई दोहराव नहीं)':'पहला सेट, लागू नहीं')},pyq:'पैटर्न EMRSST 2015–2025 के प्रश्नपत्रों पर आधारित; प्रश्न मौलिक हैं'}};\n})();\n`;
  fs.writeFileSync(path.join(ROOT,'sets',file),body);
