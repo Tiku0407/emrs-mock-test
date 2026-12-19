@@ -1,4 +1,6 @@
 /* लाइव होने वाले सेटों की सूची। live = भारतीय तारीख (YYYY-MM-DD)। */
+/* रोज़ नया सेट इस समय (भारतीय समय, घंटा 0–23) पर लाइव होता है: */
+window.EMRS_LIVE_HOUR=7;
 window.EMRS_SETS=[
   {id:'SET 01',file:'set-01.js',live:'2026-12-14'},
   {id:'SET 02',file:'set-02.js',live:'2026-12-15'},

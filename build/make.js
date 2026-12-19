@@ -85,6 +85,7 @@ function build(si){
  return {id:'SET '+String(si+1).padStart(2,'0'),passages,questions:out,key:Buffer.from(key.reverse().join(''),'binary').toString('base64')};
 }
 function dateAdd(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+const LIVE_HOUR=7; /* रोज़ सुबह इतने बजे (भारतीय समय) नया सेट लाइव */
 const manifest=[];
 fs.mkdirSync(path.join(ROOT,'sets'),{recursive:true});
 const vm=require('vm');
@@ -101,5 +102,5 @@ for(let si=0;si<NSETS;si++){
  fs.writeFileSync(path.join(ROOT,'sets',file),body);
  manifest.push({id:S.id,file,live});
 }
-fs.writeFileSync(path.join(ROOT,'sets/manifest.js'),`/* लाइव होने वाले सेटों की सूची। live = भारतीय तारीख (YYYY-MM-DD)। */\nwindow.EMRS_SETS=[\n${manifest.map(m=>'  '+JSON.stringify(m).replace(/"(\w+)":/g,'$1:').replace(/"/g,"'")).join(',\n')}\n];\n`);
+fs.writeFileSync(path.join(ROOT,'sets/manifest.js'),`/* लाइव होने वाले सेटों की सूची। live = भारतीय तारीख (YYYY-MM-DD)। */\n/* रोज़ नया सेट इस समय (भारतीय समय, घंटा 0–23) पर लाइव होता है: */\nwindow.EMRS_LIVE_HOUR=${LIVE_HOUR};\nwindow.EMRS_SETS=[\n${manifest.map(m=>'  '+JSON.stringify(m).replace(/"(\w+)":/g,'$1:').replace(/"/g,"'")).join(',\n')}\n];\n`);
 console.log('बने सेट:',manifest.length);

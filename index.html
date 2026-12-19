@@ -327,9 +327,9 @@ details.qr summary{font-family:var(--f-display);font-weight:700;cursor:pointer}
 <script src="dirs.js"></script>
 <script src="sets/manifest.js"></script>
 <script>
-/* आज (भारतीय समय) तक लाइव हुए सेटों में से चुना गया सेट लोड करें */
+/* हर दिन भारतीय समय EMRS_LIVE_HOUR बजे नया सेट लाइव होता है (sets/manifest.js में तय) */
 (function(){
-  const today=new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);
+  const today=new Date(Date.now()+(5.5-(window.EMRS_LIVE_HOUR||0))*3600e3).toISOString().slice(0,10);
   const live=(window.EMRS_SETS||[]).filter(s=>s.live<=today);
   if(!live.length)live.push(window.EMRS_SETS[0]);
   let want=(location.hash||'').slice(1),active=null;
@@ -430,7 +430,7 @@ $('#regForm').addEventListener('submit',e=>{
   const now=Date.now();
   try{localStorage.setItem('emrs_active',EMRS_PICK.file.replace('.js',''))}catch(e){}
   const tried=(store.get(HIST)||[]).some(h=>h.roll===roll&&h.set===SETID);
-  const today=new Date(now+5.5*3600e3).toISOString().slice(0,10),lastDay=SETD.live||today;
+  const today=new Date(now+(5.5-(window.EMRS_LIVE_HOUR||0))*3600e3).toISOString().slice(0,10),lastDay=SETD.live||today;
   if(tried||today>lastDay)setTimeout(()=>toast(tried?'इस सेट का यह आपका दोबारा प्रयास है: यह अभ्यास लीडरबोर्ड में गिना जाएगा।':'इस सेट की प्रतियोगी अवधि समाप्त हो चुकी है: यह प्रयास अभ्यास लीडरबोर्ड में गिना जाएगा।'),400);
   S={name,roll,set:SETID,start:now,end:now+DUR,ans:Array(NQ).fill(-1),mark:Array(NQ).fill(false),visit:Array(NQ).fill(false),tq:Array(NQ).fill(0),cur:0,bells:0,lastT:now};
   save();enterExam();
